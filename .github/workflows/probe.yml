@@ -1,5 +1,8 @@
 name: Wiki rotation probe
 on:
+  push:
+    branches: [main]
+    paths: ['*.py', 'requirements.txt', '.github/workflows/probe.yml']
   workflow_dispatch:
     inputs:
       runner:
@@ -22,8 +25,13 @@ concurrency:
 
 jobs:
   probe:
-    if: github.event_name == 'workflow_dispatch' || vars.ENABLE_WIKI_PROBE == 'true'
-    runs-on: ${{ inputs.runner || 'ubuntu-24.04' }}
+    if: github.event_name != 'schedule' || vars.ENABLE_WIKI_PROBE == 'true'
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        runner: ${{ fromJSON(github.event_name == 'push' && '["ubuntu-24.04","macos-15"]' || inputs.runner == 'macos-15' && '["macos-15"]' || '["ubuntu-24.04"]') }}
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v6
@@ -52,6 +60,18 @@ jobs:
           test -x "$CHROME_BIN"
           "$CHROME_BIN" --version
           "${display[@]}" python collect.py
+      - name: Summarize page status
+        if: always()
+        shell: bash
+        run: |
+          if [[ -f out/status.json ]]; then
+            python - <<'PYTHON'
+          import json, os
+          with open('out/status.json') as source, open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as report:
+              for name, status in json.load(source).items():
+                  print(f'- {name} · {status}', file=report)
+          PYTHON
+          fi
       - name: Save observations and per-page results
         if: always()
         uses: actions/upload-artifact@v6
