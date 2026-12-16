@@ -1,4 +1,4 @@
-name: Wiki rotation probe
+name: Wiki rotation data
 on:
   push:
     branches: [main]
@@ -26,12 +26,7 @@ concurrency:
 jobs:
   probe:
     if: github.event_name != 'schedule' || vars.ENABLE_WIKI_PROBE == 'true'
-    strategy:
-      fail-fast: false
-      max-parallel: 1
-      matrix:
-        runner: ${{ fromJSON(github.event_name == 'push' && '["ubuntu-24.04","macos-15"]' || inputs.runner == 'macos-15' && '["macos-15"]' || '["ubuntu-24.04"]') }}
-    runs-on: ${{ matrix.runner }}
+    runs-on: ${{ inputs.runner || 'ubuntu-24.04' }}
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v6
@@ -45,6 +40,8 @@ jobs:
           python -m pip install -r requirements.txt
           python -m unittest -v
       - name: Check live articles
+        id: collect
+        continue-on-error: true
         shell: bash
         run: |
           set -euo pipefail
@@ -76,7 +73,44 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: wiki-probe-${{ runner.os }}-${{ github.run_attempt }}
+          name: observations
           path: out/*.json
           if-no-files-found: warn
           retention-days: 7
+      - name: Record collection outcome
+        id: outcome
+        run: echo "result=${{ steps.collect.outcome }}" >> "$GITHUB_OUTPUT"
+    outputs:
+      result: ${{ steps.outcome.outputs.result }}
+
+  publish:
+    needs: probe
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - uses: actions/download-artifact@v5
+        with:
+          name: observations
+          path: out
+      - name: Publish changed data and immutable tag together
+        run: |
+          set -euo pipefail
+          python3 publish.py
+          if [[ ! -f data/latest/rotations.json ]]; then exit 1; fi
+          git add -- data/latest/rotations.json
+          if git diff --cached --quiet; then exit 0; fi
+          tag="rotation-$(date -u +%Y%m%d%H%M%S)"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Publish $tag"
+          git tag "$tag"
+          git push --atomic origin HEAD:main "refs/tags/$tag"
+      - name: Flag partial collection after publishing valid pages
+        if: needs.probe.outputs.result != 'success'
+        run: exit 1
