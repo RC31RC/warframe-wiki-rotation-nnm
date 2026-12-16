@@ -52,14 +52,14 @@ jobs:
             sudo apt-get update
             sudo apt-get install -y xvfb xauth
             export CHROME_BIN="$(command -v google-chrome)"
-            display=(xvfb-run -a)
+            command=(xvfb-run -a python collect.py)
           else
             export CHROME_BIN="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
-            display=()
+            command=(python collect.py)
           fi
           test -x "$CHROME_BIN"
           "$CHROME_BIN" --version
-          "${display[@]}" python collect.py
+          "${command[@]}"
       - name: Summarize page status
         if: always()
         shell: bash
