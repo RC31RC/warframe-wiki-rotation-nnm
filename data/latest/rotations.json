@@ -1,0 +1,239 @@
+{
+  "schema": 1,
+  "reports": [
+    {
+      "kind": "acrithis",
+      "source": "https://wiki.warframe.com/w/Acrithis/Current_Offerings",
+      "observedAt": "2026-12-16T03:00:44.227444+00:00",
+      "expiry": "2026-12-21T00:00:00+00:00",
+      "data": {
+        "dateLabel": "December 14, 2026",
+        "offers": [
+          {
+            "name": "Orokin Catalyst",
+            "count": 1
+          },
+          {
+            "name": "Orokin Reactor",
+            "count": 1
+          },
+          {
+            "name": "Exilus Warframe Adapter",
+            "count": 1
+          },
+          {
+            "name": "Kuva",
+            "count": 10000
+          },
+          {
+            "name": "Forma",
+            "count": 1
+          }
+        ]
+      }
+    },
+    {
+      "kind": "descendia",
+      "source": "https://wiki.warframe.com/w/The_Descendia",
+      "observedAt": "2026-12-16T03:00:51.188235+00:00",
+      "expiry": "2026-12-21T00:00:00+00:00",
+      "data": {
+        "dateLabel": "Week Of: 12/14/2026",
+        "floors": [
+          {
+            "floor": 2,
+            "normal": {
+              "name": "Vosfor",
+              "count": 50
+            },
+            "steelPath": {
+              "name": "Maphica",
+              "count": 15
+            }
+          },
+          {
+            "floor": 4,
+            "normal": {
+              "name": "Maphica",
+              "count": 5
+            },
+            "steelPath": {
+              "name": "3 Day Resource Drop Chance Booster",
+              "count": 1
+            }
+          },
+          {
+            "floor": 6,
+            "normal": {
+              "name": "Arcane Fury",
+              "count": 1
+            },
+            "steelPath": {
+              "name": "Arcane Concentration",
+              "count": 1
+            }
+          },
+          {
+            "floor": 9,
+            "normal": {
+              "name": "Vosfor",
+              "count": 50
+            },
+            "steelPath": {
+              "name": "Ignia",
+              "count": 75
+            }
+          },
+          {
+            "floor": 11,
+            "normal": {
+              "name": "10,000 Credits Cache",
+              "count": 3
+            },
+            "steelPath": {
+              "name": "Forma Blueprint",
+              "count": 1
+            }
+          },
+          {
+            "floor": 13,
+            "normal": {
+              "name": "Arcane Fury",
+              "count": 1
+            },
+            "steelPath": {
+              "name": "Arcane Concentration",
+              "count": 1
+            }
+          },
+          {
+            "floor": 16,
+            "normal": {
+              "name": "Vosfor",
+              "count": 50
+            },
+            "steelPath": {
+              "name": "Maphica",
+              "count": 15
+            }
+          },
+          {
+            "floor": 18,
+            "normal": {
+              "name": "10,000 Credits Cache",
+              "count": 3
+            },
+            "steelPath": {
+              "name": "Steel Essence",
+              "count": 25
+            }
+          },
+          {
+            "floor": 20,
+            "normal": {
+              "name": "Arcane Victory",
+              "count": 3
+            },
+            "steelPath": {
+              "name": "Arcane Expertise",
+              "count": 3
+            }
+          },
+          {
+            "floor": 21,
+            "normal": {
+              "name": "Secondary Arcane Adapter",
+              "count": 1
+            },
+            "steelPath": {
+              "name": "Omni Forma Blueprint",
+              "count": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tenet",
+      "source": "https://wiki.warframe.com/w/Ergo_Glast",
+      "observedAt": "2026-12-16T03:00:57.661522+00:00",
+      "expiry": "2026-12-17T00:00:00+00:00",
+      "data": {
+        "batch": null,
+        "weapons": [
+          {
+            "name": "Tenet Ferrox",
+            "element": "RADIATION",
+            "bonusPercent": 36.5
+          },
+          {
+            "name": "Tenet Grigori",
+            "element": "IMPACT",
+            "bonusPercent": 38.1
+          },
+          {
+            "name": "Tenet Livia",
+            "element": "HEAT",
+            "bonusPercent": 25.0
+          },
+          {
+            "name": "Tenet Exec",
+            "element": "ELECTRICITY",
+            "bonusPercent": 27.9
+          },
+          {
+            "name": "Tenet Agendus",
+            "element": "MAGNETIC",
+            "bonusPercent": 30.6
+          }
+        ]
+      }
+    },
+    {
+      "kind": "coda",
+      "source": "https://wiki.warframe.com/w/Eleanor",
+      "observedAt": "2026-12-16T03:01:04.519466+00:00",
+      "expiry": "2026-12-18T00:00:00+00:00",
+      "data": {
+        "batch": "B",
+        "weapons": [
+          {
+            "name": "Coda Bassocyst",
+            "element": "IMPACT",
+            "bonusPercent": 29.3
+          },
+          {
+            "name": "Coda Bubonico",
+            "element": "COLD",
+            "bonusPercent": 31.4
+          },
+          {
+            "name": "Coda Caustacyst",
+            "element": "MAGNETIC",
+            "bonusPercent": 26.6
+          },
+          {
+            "name": "Coda Hirudo",
+            "element": "COLD",
+            "bonusPercent": 25.2
+          },
+          {
+            "name": "Coda Pathocyst",
+            "element": "TOXIN",
+            "bonusPercent": 25.1
+          },
+          {
+            "name": "Coda Synapse",
+            "element": "COLD",
+            "bonusPercent": 25.6
+          },
+          {
+            "name": "Coda Tysis",
+            "element": "ELECTRICITY",
+            "bonusPercent": 25.1
+          }
+        ]
+      }
+    }
+  ]
+}
