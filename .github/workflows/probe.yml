@@ -1,0 +1,62 @@
+name: Wiki rotation probe
+on:
+  workflow_dispatch:
+    inputs:
+      runner:
+        type: choice
+        options: [ubuntu-24.04, macos-15]
+        default: ubuntu-24.04
+        description: Test runner
+  schedule:
+    - cron: '13 1 * * *'
+    - cron: '24 4 * * *'
+    - cron: '19 9 * * *'
+    - cron: '11 15 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wiki-rotation-probe
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    if: github.event_name == 'workflow_dispatch' || vars.ENABLE_WIKI_PROBE == 'true'
+    runs-on: ${{ inputs.runner || 'ubuntu-24.04' }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install collector and run parser tests
+        run: |
+          python -m pip install -r requirements.txt
+          python -m unittest -v
+      - name: Check live articles
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$RUNNER_OS" == Linux ]]; then
+            sudo apt-get update
+            sudo apt-get install -y xvfb xauth
+            export CHROME_BIN="$(command -v google-chrome)"
+            display=(xvfb-run -a)
+          else
+            export CHROME_BIN="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+            display=()
+          fi
+          test -x "$CHROME_BIN"
+          "$CHROME_BIN" --version
+          "${display[@]}" python collect.py
+      - name: Save observations and per-page results
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: wiki-probe-${{ runner.os }}-${{ github.run_attempt }}
+          path: out/*.json
+          if-no-files-found: warn
+          retention-days: 7
