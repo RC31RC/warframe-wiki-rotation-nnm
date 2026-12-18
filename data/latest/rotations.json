@@ -192,45 +192,45 @@
     {
       "kind": "coda",
       "source": "https://wiki.warframe.com/w/Eleanor",
-      "observedAt": "2026-12-16T03:01:04.519466+00:00",
-      "expiry": "2026-12-18T00:00:00+00:00",
+      "observedAt": "2026-12-18T10:43:09.442696+00:00",
+      "expiry": "2026-12-22T00:00:00+00:00",
       "data": {
-        "batch": "B",
+        "batch": "A",
         "weapons": [
           {
-            "name": "Coda Bassocyst",
-            "element": "IMPACT",
-            "bonusPercent": 29.3
-          },
-          {
-            "name": "Coda Bubonico",
+            "name": "Coda Catabolyst",
             "element": "COLD",
-            "bonusPercent": 31.4
+            "bonusPercent": 25.1
           },
           {
-            "name": "Coda Caustacyst",
+            "name": "Coda Hema",
             "element": "MAGNETIC",
-            "bonusPercent": 26.6
+            "bonusPercent": 26.5
           },
           {
-            "name": "Coda Hirudo",
-            "element": "COLD",
-            "bonusPercent": 25.2
-          },
-          {
-            "name": "Coda Pathocyst",
+            "name": "Coda Mire",
             "element": "TOXIN",
-            "bonusPercent": 25.1
+            "bonusPercent": 57.9
           },
           {
-            "name": "Coda Synapse",
-            "element": "COLD",
-            "bonusPercent": 25.6
-          },
-          {
-            "name": "Coda Tysis",
+            "name": "Coda Motovore",
             "element": "ELECTRICITY",
+            "bonusPercent": 30.0
+          },
+          {
+            "name": "Coda Pox",
+            "element": "RADIATION",
+            "bonusPercent": 31.9
+          },
+          {
+            "name": "Coda Sporothrix",
+            "element": "HEAT",
             "bonusPercent": 25.1
+          },
+          {
+            "name": "Dual Coda Torxica",
+            "element": "HEAT",
+            "bonusPercent": 31.9
           }
         ]
       }
