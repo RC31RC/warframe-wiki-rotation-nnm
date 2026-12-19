@@ -15,6 +15,8 @@ on:
     - cron: '24 4 * * *'
     - cron: '19 9 * * *'
     - cron: '11 15 * * *'
+    # 仅在终幕尚无有效数据时补采。
+    - cron: '37 0,2,6,11,13,18,21 * * *'
 
 permissions:
   contents: read
@@ -32,15 +34,30 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+      - name: Check whether Coda needs another observation
+        id: scope
+        if: github.event.schedule == '37 0,2,6,11,13,18,21 * * *'
+        shell: bash
+        run: |
+          if jq -e 'any(.reports[]; .kind == "coda" and (.expiry | sub("[+]00:00$"; "Z") | fromdateiso8601) > now)' data/latest/rotations.json >/dev/null; then
+            echo 'coda=fresh' >> "$GITHUB_OUTPUT"
+          else
+            echo 'coda=retry' >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/setup-python@v6
+        if: steps.scope.outputs.coda != 'fresh'
         with:
           python-version: '3.12'
       - name: Install collector and run parser tests
+        if: steps.scope.outputs.coda != 'fresh'
         run: |
           python -m pip install -r requirements.txt
           python -m unittest -v
       - name: Check live articles
         id: collect
+        if: steps.scope.outputs.coda != 'fresh'
+        env:
+          CODA_SCOPE: ${{ steps.scope.outputs.coda }}
         continue-on-error: true
         shell: bash
         run: |
@@ -54,11 +71,14 @@ jobs:
             export CHROME_BIN="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
             command=(python collect.py)
           fi
+          if [[ "$CODA_SCOPE" == retry ]]; then
+            command+=(--pages coda)
+          fi
           test -x "$CHROME_BIN"
           "$CHROME_BIN" --version
           "${command[@]}"
       - name: Summarize page status
-        if: always()
+        if: always() && steps.scope.outputs.coda != 'fresh'
         shell: bash
         run: |
           if [[ -f out/status.json ]]; then
@@ -70,7 +90,7 @@ jobs:
           PYTHON
           fi
       - name: Save observations and per-page results
-        if: always()
+        if: always() && steps.scope.outputs.coda != 'fresh'
         uses: actions/upload-artifact@v6
         with:
           name: observations
@@ -85,7 +105,7 @@ jobs:
 
   publish:
     needs: probe
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && needs.probe.outputs.result != 'skipped'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
