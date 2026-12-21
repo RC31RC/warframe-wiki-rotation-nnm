@@ -4,21 +4,13 @@
     {
       "kind": "acrithis",
       "source": "https://wiki.warframe.com/w/Acrithis/Current_Offerings",
-      "observedAt": "2026-12-16T03:00:44.227444+00:00",
-      "expiry": "2026-12-21T00:00:00+00:00",
+      "observedAt": "2026-12-21T07:12:17.933748+00:00",
+      "expiry": "2026-12-28T00:00:00+00:00",
       "data": {
-        "dateLabel": "December 14, 2026",
+        "dateLabel": "December 21, 2026",
         "offers": [
           {
             "name": "Orokin Catalyst",
-            "count": 1
-          },
-          {
-            "name": "Orokin Reactor",
-            "count": 1
-          },
-          {
-            "name": "Exilus Warframe Adapter",
             "count": 1
           },
           {
@@ -26,7 +18,15 @@
             "count": 10000
           },
           {
-            "name": "Forma",
+            "name": "Pistol Riven Mod",
+            "count": 1
+          },
+          {
+            "name": "Shotgun Riven Mod",
+            "count": 1
+          },
+          {
+            "name": "Rifle Riven Mod",
             "count": 1
           }
         ]
@@ -156,35 +156,35 @@
     {
       "kind": "tenet",
       "source": "https://wiki.warframe.com/w/Ergo_Glast",
-      "observedAt": "2026-12-17T07:12:27.587929+00:00",
-      "expiry": "2026-12-21T00:00:00+00:00",
+      "observedAt": "2026-12-21T07:12:31.436981+00:00",
+      "expiry": "2026-12-25T00:00:00+00:00",
       "data": {
         "batch": null,
         "weapons": [
           {
             "name": "Tenet Ferrox",
-            "element": "COLD",
-            "bonusPercent": 41.5
+            "element": "MAGNETIC",
+            "bonusPercent": 28.4
           },
           {
             "name": "Tenet Grigori",
             "element": "COLD",
-            "bonusPercent": 38.7
+            "bonusPercent": 27.5
           },
           {
             "name": "Tenet Livia",
             "element": "COLD",
-            "bonusPercent": 46.2
+            "bonusPercent": 32.8
           },
           {
             "name": "Tenet Exec",
             "element": "COLD",
-            "bonusPercent": 28.3
+            "bonusPercent": 26.8
           },
           {
             "name": "Tenet Agendus",
-            "element": "HEAT",
-            "bonusPercent": 33.8
+            "element": "RADIATION",
+            "bonusPercent": 60.0
           }
         ]
       }
