@@ -192,45 +192,45 @@
     {
       "kind": "coda",
       "source": "https://wiki.warframe.com/w/Eleanor",
-      "observedAt": "2026-12-18T10:43:09.442696+00:00",
-      "expiry": "2026-12-22T00:00:00+00:00",
+      "observedAt": "2026-12-22T00:58:27.044786+00:00",
+      "expiry": "2026-12-26T00:00:00+00:00",
       "data": {
-        "batch": "A",
+        "batch": "B",
         "weapons": [
           {
-            "name": "Coda Catabolyst",
-            "element": "COLD",
-            "bonusPercent": 25.1
-          },
-          {
-            "name": "Coda Hema",
-            "element": "MAGNETIC",
-            "bonusPercent": 26.5
-          },
-          {
-            "name": "Coda Mire",
+            "name": "Coda Bassocyst",
             "element": "TOXIN",
-            "bonusPercent": 57.9
+            "bonusPercent": 31.7
           },
           {
-            "name": "Coda Motovore",
-            "element": "ELECTRICITY",
-            "bonusPercent": 30.0
+            "name": "Coda Bubonico",
+            "element": "IMPACT",
+            "bonusPercent": 56.4
           },
           {
-            "name": "Coda Pox",
-            "element": "RADIATION",
-            "bonusPercent": 31.9
-          },
-          {
-            "name": "Coda Sporothrix",
+            "name": "Coda Caustacyst",
             "element": "HEAT",
-            "bonusPercent": 25.1
+            "bonusPercent": 25.4
           },
           {
-            "name": "Dual Coda Torxica",
+            "name": "Coda Hirudo",
+            "element": "TOXIN",
+            "bonusPercent": 30.7
+          },
+          {
+            "name": "Coda Pathocyst",
             "element": "HEAT",
-            "bonusPercent": 31.9
+            "bonusPercent": 25.4
+          },
+          {
+            "name": "Coda Synapse",
+            "element": "COLD",
+            "bonusPercent": 37.1
+          },
+          {
+            "name": "Coda Tysis",
+            "element": "MAGNETIC",
+            "bonusPercent": 36.7
           }
         ]
       }
