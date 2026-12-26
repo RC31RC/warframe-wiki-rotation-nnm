@@ -234,6 +234,137 @@
           }
         ]
       }
+    },
+    {
+      "kind": "natahgasa",
+      "source": "https://wiki.warframe.com/w/Natahgasa",
+      "observedAt": "2026-12-26T11:32:58.520370+00:00",
+      "expiry": "2026-12-28T00:00:00+00:00",
+      "data": {
+        "dateLabel": "December, 21st",
+        "offers": [
+          {
+            "name": "Veiled Riven Cipher",
+            "count": 1,
+            "multiplier": 1,
+            "costs": [
+              {
+                "name": "Chips",
+                "count": 10000
+              },
+              {
+                "name": "Hydraulystic Fluid",
+                "count": 40
+              }
+            ]
+          },
+          {
+            "name": "Umbra Forma",
+            "count": 1,
+            "multiplier": 1,
+            "costs": [
+              {
+                "name": "Chimeric Distillate",
+                "count": 32
+              },
+              {
+                "name": "Lastbloom Signet",
+                "count": 214
+              }
+            ]
+          },
+          {
+            "name": "3 Day Affinity Booster",
+            "count": 1,
+            "multiplier": 1,
+            "costs": [
+              {
+                "name": "Hive-Drowned Core",
+                "count": 250
+              },
+              {
+                "name": "Lastbloom Signet",
+                "count": 120
+              }
+            ]
+          },
+          {
+            "name": "Exilus Weapon Adapter",
+            "count": 1,
+            "multiplier": 1,
+            "costs": [
+              {
+                "name": "Hive-Drowned Core",
+                "count": 200
+              },
+              {
+                "name": "Universal Amniotika",
+                "count": 40
+              }
+            ]
+          },
+          {
+            "name": "Tauforged Azure Archon Shard",
+            "count": 1,
+            "multiplier": 1,
+            "costs": [
+              {
+                "name": "Universal Amniotika",
+                "count": 64
+              },
+              {
+                "name": "Chips",
+                "count": 38706
+              }
+            ]
+          },
+          {
+            "name": "Violet Archon Shard",
+            "count": 1,
+            "multiplier": 1,
+            "costs": [
+              {
+                "name": "Hive-Drowned Core",
+                "count": 200
+              },
+              {
+                "name": "Distilled Lashali",
+                "count": 120
+              }
+            ]
+          },
+          {
+            "name": "Vosfor Cache",
+            "count": 1,
+            "multiplier": 5,
+            "costs": [
+              {
+                "name": "Lastbloom Signet",
+                "count": 90
+              },
+              {
+                "name": "Chimeric Distillate",
+                "count": 20
+              }
+            ]
+          },
+          {
+            "name": "Kuva",
+            "count": 20000,
+            "multiplier": 5,
+            "costs": [
+              {
+                "name": "Hydraulystic Fluid",
+                "count": 40
+              },
+              {
+                "name": "Hive-Drowned Core",
+                "count": 200
+              }
+            ]
+          }
+        ]
+      }
     }
   ]
 }
