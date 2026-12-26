@@ -6,7 +6,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from publish import UTC, merge, observation
-from sources import PAGES, ZH_PAGES, localize_natahgasa, read_names
+from sources import PAGES
 
 
 class TestPublish(unittest.TestCase):
@@ -55,7 +55,7 @@ class TestPublish(unittest.TestCase):
         raw = self.natahgasa(now)
         raw['data']['dateLabel'] = 'December, 28th'
         self.assertEqual(observation('natahgasa', raw, now)['expiry'], '2027-01-04T00:00:00+00:00')
-        for invalid in (dict(raw, diagnosticOnly=True), dict(raw, source='https://warframe.huijiwiki.com/wiki/娜塔喀萨')):
+        for invalid in (dict(raw, diagnosticOnly=True), dict(raw, source='https://example.org/w/Natahgasa')):
             with self.assertRaises(ValueError):
                 observation('natahgasa', invalid, now)
         for label in ('December, 21st', 'December 28, 2025', 'January 2nd', 'unknown'):
@@ -74,7 +74,7 @@ class TestPublish(unittest.TestCase):
             path.write_text(json.dumps(raw))
             current = merge(snapshot, root, self.now)
             expected = observation('natahgasa', raw, self.now)
-            self.assertEqual(current['reports'], [tenet, dict(expected, data=localize_natahgasa(raw['data']))])
+            self.assertEqual(current['reports'], [tenet, expected])
             later = self.now + timedelta(hours=1)
             raw['fetchedAt'] = later.isoformat()
             raw['data']['offers'].reverse()
@@ -89,92 +89,23 @@ class TestPublish(unittest.TestCase):
             path.write_text(json.dumps(raw))
             updated = merge(current, root, later)
             expected = observation('natahgasa', raw, later)
-            self.assertEqual(updated['reports'], [tenet, dict(expected, data=localize_natahgasa(raw['data']))])
+            self.assertEqual(updated['reports'], [tenet, expected])
 
-    def test_localization_keeps_original_observation_and_expiry(self):
+    def test_english_only_unchanged_without_renewal(self):
         raw = self.natahgasa(self.now)
         old = observation('natahgasa', raw, self.now)
-        old['data'] = raw['data']
         old['data']['offers'][0]['zhName'] = '旧名称'
-        previous = {'schema': 1, 'reports': [old]}
+        old['data']['offers'][0]['costs'][0]['zhName'] = '旧材料'
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
-            later = self.now + timedelta(hours=2)
+            later = self.now + timedelta(minutes=5)
             (root / 'status.json').write_text('{"natahgasa":"ok"}')
             (root / 'natahgasa.json').write_text(json.dumps(dict(raw, fetchedAt=later.isoformat())))
-            updated = merge(previous, root, later)
-            stored = updated['reports'][0]
-            self.assertEqual(stored['observedAt'], old['observedAt'])
-            self.assertEqual(stored['expiry'], old['expiry'])
-            self.assertEqual(stored['data']['offers'][0]['zhName'], 'Umbra Forma')
-            self.assertEqual(stored['data']['offers'][1]['costs'][0]['zhName'], '筹码')
-            self.assertEqual(old['data']['offers'][0]['zhName'], '旧名称')
-            self.assertEqual(merge(updated, root, later), updated)
-
-    def new_week(self, root):
-        raw = self.natahgasa(self.now)
-        raw['data']['offers'][0].update(name='New Item', zhName='伪造名称', costs=[
-            dict(name='New Cost', count=7), dict(name='Chips', count=10)])
-        zh = dict(raw, diagnosticOnly=True, source=ZH_PAGES['natahgasa'], data={
-            'names': {'offers': {'New Item': '新商品', 'Kuva': '错误', 'Unused': '未上架'},
-                      'costs': {'New Cost': '新材料'}},
-            'offers': [dict(name='Unused', count=99)]})
-        (root / 'status.json').write_text('{"natahgasa":"ok","natahgasa.zh":"ok"}')
-        (root / 'natahgasa.json').write_text(json.dumps(raw))
-        (root / 'natahgasa.zh.json').write_text(json.dumps(zh))
-        return raw, zh
-
-    def test_new_names_persist_without_replacing_stock_or_extending_week(self):
-        with tempfile.TemporaryDirectory() as folder:
-            root = Path(folder)
-            raw, zh = self.new_week(root)
-            names = read_names()
-            old = observation('natahgasa', raw, self.now)
-            later = self.now + timedelta(minutes=3)
-            raw['fetchedAt'] = later.isoformat()
-            (root / 'natahgasa.json').write_text(json.dumps(raw))
-            current = merge({'reports': [old]}, root, later, names=names, lookup=self.fail)
+            current = merge({'reports': [old]}, root, later)
             stored, = current['reports']
-            self.assertEqual(stored['observedAt'], self.now.isoformat())
-            self.assertEqual(stored['expiry'], old['expiry'])
-            item, cache, kuva = stored['data']['offers']
-            self.assertEqual((item['zhName'], kuva['zhName']), ('新商品', '赤毒'))
-            self.assertEqual(item['costs'], [dict(name='New Cost', zhName='新材料', count=7),
-                                             dict(name='Chips', zhName='筹码', count=10)])
-            self.assertNotIn('Unused', names['offers'])
-            self.assertEqual(names['costs']['New Cost'], '新材料')
-            (root / 'status.json').write_text('{"natahgasa":"ok","natahgasa.zh":"browser exit 47"}')
-            self.assertEqual(merge(current, root, later, names=names, lookup=self.fail), current)
-
-    def test_untrusted_chinese_data_does_not_poison_translations(self):
-        with tempfile.TemporaryDirectory() as folder, patch('localization.print'):
-            root = Path(folder)
-            raw, zh = self.new_week(root)
-            for change in [dict(replay=True), dict(diagnosticOnly=False), dict(source=PAGES['natahgasa']),
-                           dict(kind='coda'), dict(fetchedAt=(self.now - timedelta(hours=1)).isoformat()),
-                           dict(data={'names': None})]:
-                (root / 'natahgasa.zh.json').write_text(json.dumps(dict(zh, **change)))
-                merged = merge({'reports': []}, root, self.now, lookup=lambda keys: {'New Cost': '语言表名称'})
-                item = merged['reports'][0]['data']['offers'][0]
-                self.assertIsNone(item['zhName'])
-                self.assertEqual(item['costs'][0]['zhName'], '语言表名称')
-            (root / 'status.json').write_text('{"natahgasa":"ok","natahgasa.zh":"browser exit 47"}')
-            def unavailable(keys):
-                self.assertEqual(keys, {'New Cost', 'New Item'})
-                raise OSError()
-            merged = merge({'reports': []}, root, self.now, lookup=unavailable)
-            item = merged['reports'][0]['data']['offers'][0]
-            self.assertIsNone(item['zhName'])
-            self.assertEqual(item['costs'][0], dict(name='New Cost', count=7, zhName=None))
-
-    def test_chinese_only_cannot_publish_or_extend_names(self):
-        with tempfile.TemporaryDirectory() as folder:
-            root = Path(folder)
-            self.new_week(root)
-            names = read_names()
-            (root / 'status.json').write_text('{"natahgasa":"browser exit 47","natahgasa.zh":"ok"}')
-            self.assertEqual(merge({'reports': []}, root, self.now, names=names, lookup=self.fail)['reports'], [])
-            self.assertEqual(names, read_names())
+            self.assertEqual(stored, observation('natahgasa', self.natahgasa(self.now), self.now))
+            self.assertEqual(merge(current, root, later), current)
+            self.assertIn('zhName', old['data']['offers'][0])
 
     def test_written_snapshot_is_valid_json(self):
         from publish import save
@@ -182,23 +113,3 @@ class TestPublish(unittest.TestCase):
             target = Path(folder) / 'latest' / 'rotations.json'
             save(target, self.raw)
             self.assertEqual(json.loads(target.read_text()), self.raw)
-
-    def test_reference_checksum_and_ambiguity(self):
-        import gzip
-        import hashlib
-        from io import BytesIO
-        from localization import language_names
-
-        body = gzip.compress(json.dumps({
-            '1': dict(text='ABC', zhText='甲'),
-            '2': dict(text='abc', zhText='乙'),
-            '3': dict(text='DEF', zhText='丙'),
-            '4': dict(text='DEF', zhText='丙'),
-            '5': dict(text='XYZ', zhText='丁')
-        }).encode())
-        with patch('localization.urlopen', return_value=BytesIO(body)):
-            with self.assertRaises(ValueError):
-                language_names({'abc', 'def'})
-        with (patch('localization.urlopen', return_value=BytesIO(body)),
-              patch('localization.LANGUAGE_SHA256', hashlib.sha256(body).hexdigest())):
-            self.assertEqual(language_names({'abc', 'def'}), {'def': '丙'})

@@ -5,8 +5,7 @@ import re
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from localization import language_names, supplement_names, wiki_names
-from sources import NAME_FILE, PAGES, localize_natahgasa, read_names, validate_natahgasa
+from sources import PAGES, validate_natahgasa
 
 UTC = timezone.utc
 ANCHORS = {'tenet': datetime(2015, 12, 3, tzinfo=UTC), 'coda': datetime(2026, 3, 25, tzinfo=UTC)}
@@ -69,9 +68,7 @@ def wares_identity(data):
             for offer in data['offers']}
 
 
-def merge(previous, directory, now, *, names=None, lookup=None):
-    if names is None:
-        names = read_names()
+def merge(previous, directory, now):
     reports = {r['kind']: r for r in previous['reports']}
     status = json.loads((directory / 'status.json').read_text())
     for key in PAGES:
@@ -83,9 +80,6 @@ def merge(previous, directory, now, *, names=None, lookup=None):
             print(f'::warning::Skipped {key} ({type(error).__name__})')
             continue
         old = reports.get(key)
-        if key == 'natahgasa':
-            # 先验证英文来源、周次和字段，再从同轮中文记录与语言表补名称。
-            supplement_names(names, row['data']['offers'], wiki_names(directory, status, now), lookup)
         if old:
             # 无上报日期的表沿用首次观测，商品位置调整也不能给旧周续期。
             if old['observedAt'] >= row['observedAt'] or old['data'] == row['data']:
@@ -94,10 +88,13 @@ def merge(previous, directory, now, *, names=None, lookup=None):
                 if wares_identity(old['data']) == wares_identity(row['data']):
                     continue
         reports[key] = row
-    # 补译名不视为重新观测，也不能让过期数据续期。
+    # 只发布页面中的原始英文事实，沿用未更新的观测时也不携带展示字段。
     if 'natahgasa' in reports:
         report = reports['natahgasa']
-        reports['natahgasa'] = dict(report, data=localize_natahgasa(report['data'], names))
+        offers = [dict(name=item['name'], count=item['count'], multiplier=item['multiplier'],
+                       costs=[dict(name=c['name'], count=c['count']) for c in item['costs']])
+                  for item in report['data']['offers']]
+        reports['natahgasa'] = dict(report, data=dict(dateLabel=report['data']['dateLabel'], offers=offers))
     return {'schema': 1, 'reports': list(reports.values())}
 
 
@@ -114,16 +111,6 @@ def save(path, payload):
 
 if __name__ == '__main__':
     previous = json.loads(TARGET.read_text()) if TARGET.exists() else {'schema': 1, 'reports': []}
-    names = read_names()
-    snapshot = merge(previous, Path('out'), datetime.now(UTC), names=names, lookup=language_names)
-    if names != read_names():
-        save(NAME_FILE, {key: dict(sorted(entries.items())) for key, entries in names.items()})
+    snapshot = merge(previous, Path('out'), datetime.now(UTC))
     if snapshot != previous:
         save(TARGET, snapshot)
-    for report in snapshot['reports']:
-        if report['kind'] == 'natahgasa':
-            items = report['data']['offers']
-            costs = [cost for item in items for cost in item['costs']]
-            for section, entries in [('offers', items), ('costs', costs)]:
-                localized = sum(bool(entry['zhName']) for entry in entries)
-                print(f"Natahgasa snapshot {section}: {localized}/{len(entries)} localized, expiry={report['expiry']}")

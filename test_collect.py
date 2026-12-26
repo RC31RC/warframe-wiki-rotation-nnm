@@ -2,29 +2,22 @@ import unittest
 from unittest.mock import patch
 
 from collect import CHALLENGE, main, parse
-from diagnostics import comparison
-from sources import PAGES, ZH_PAGES
+from sources import PAGES
 
 
 def card(item, label, cost='40', currency='Hydraulystic_Fluid'):
-    return (f'<div><div><a href="/wiki/{currency}"><img></a>'
-            f'<a href="/wiki/{currency}"><span>{cost}</span></a></div>'
-            f'<div><a href="/wiki/{item}"><img></a></div>'
+    return (f'<div class="offeringsBox"><div><a href="/w/{currency}"><img></a>'
+            f'<a href="/w/{currency}"><span>{cost}</span></a></div>'
+            f'<div><a href="/w/{item}"><img></a></div>'
             f'<div><a href="/index.php?title={item}&amp;redlink=1">{label}</a></div></div>')
 
 
-def shop(extra='', *, chinese=False):
+def shop(extra=''):
     current = (card('3_Day_Affinity_Booster', '3 Day Affinity Booster', '250', 'Hive-Drowned_Core')
                + card('Vosfor_Cache', '5 X Vosfor Cache', '90', 'Lastbloom_Signet')
                + card('Kuva', '5 X 20,000 Kuva') + extra)
-    if not chinese:
-        cards = current.replace('/wiki/', '/w/').replace('<div><div><a href=', '<div class="offeringsBox"><div><a href=')
-        return ('<div><dl><dt>Weekly Rotation - Updated December, 21st</dt></dl>'
-                f'<span class="loopTime">7D</span>{cards}</div>').encode()
-    return ('<div><div><span data-longinterval="604800" data-options="no-leading-zeros loop">1天</span></div>'
-            f'<div id="mw-customcollapsible-Wares">{current}</div>'
-            f'<div id="mw-customcollapsible-Previously-Offered_Wares">{card("Forma", "Forma")}</div>'
-            '<div id="mw-customcollapsible-Possible_Required_Resources">Chips</div></div>').encode()
+    return ('<div><dl><dt>Weekly Rotation - Updated December, 21st</dt></dl>'
+            f'<span class="loopTime">7D</span>{current}</div>').encode()
 
 
 class TestCollector(unittest.TestCase):
@@ -62,9 +55,9 @@ class TestCollector(unittest.TestCase):
         booster, cache, kuva, cipher = data['offers']
         self.assertEqual((booster['name'], booster['count']), ('3 Day Affinity Booster', 1))
         self.assertEqual((cache['name'], cache['multiplier'], cache['count']), ('Vosfor Cache', 5, 1))
-        self.assertEqual(kuva, dict(name='Kuva', zhName='赤毒', count=20000, multiplier=5,
-                                    costs=[dict(name='Hydraulystic Fluid', zhName='液压流体', count=40)]))
-        self.assertEqual(cipher['costs'], [dict(name='Chips', zhName='筹码', count=10000)])
+        self.assertEqual(kuva, dict(name='Kuva', count=20000, multiplier=5,
+                                    costs=[dict(name='Hydraulystic Fluid', count=40)]))
+        self.assertEqual(cipher['costs'], [dict(name='Chips', count=10000)])
 
     def test_natahgasa_boundaries(self):
         nine = shop(''.join(card(f'Item_{i}', f'Item {i}') for i in range(6)))
@@ -80,41 +73,13 @@ class TestCollector(unittest.TestCase):
             with self.assertRaises(ValueError):
                 parse('natahgasa', invalid)
 
-    def test_natahgasa_all_costs_and_independent_chinese_cards(self):
+    def test_natahgasa_all_costs(self):
         source = shop().replace(b'>40</span></a>', b'>40</span></a><a href="/w/Chips"><img></a><a href="/w/Chips">200</a>')
         primary = parse('natahgasa', source)
-        self.assertEqual(primary['offers'][-1]['costs'], [dict(name='Hydraulystic Fluid', zhName='液压流体', count=40),
-                                                         dict(name='Chips', zhName='筹码', count=200)])
-        diagnostic = parse('natahgasa', shop(chinese=True), diagnostic=True)
-        self.assertEqual(len(diagnostic['offers']), 3)
-        self.assertIn('少列 1 项', comparison('natahgasa', primary, diagnostic))
+        self.assertEqual(primary['offers'][-1]['costs'], [dict(name='Hydraulystic Fluid', count=40),
+                                                         dict(name='Chips', count=200)])
         with self.assertRaises(ValueError):
             parse('natahgasa', source.replace(b'>200</a>', b'>0</a>'))
-        with self.assertRaises(ValueError):
-            parse('natahgasa', shop(chinese=True))
-
-    def test_chinese_candidate_sections(self):
-        week = '<span data-longinterval="604800" data-options="loop">1天</span>'
-        four = week.replace('604800', '345600')
-        item = '<div><div><a>物品</a></div></div>'
-        bodies = {
-            'acrithis': f'<div id="mw-customcollapsible-Acrithis"><div>{week}</div>{item}'
-                        f'<div>{four}</div>{item}</div>',
-            'descendia': f'<div>{week}<div><h2 id="奖励">奖励</h2></div><ul><li>普通:'
-                         '<ul><li>6层:<ul><li>物品</li></ul></li></ul></li></ul></div>',
-            'tenet': f'<div><div>{item}</div><div>{four}</div></div>',
-            'coda': f'<div>现售卖B轮{four}<table><tr><th>批次</th></tr>'
-                    '<tr><td>B轮</td><td><a>物品</a></td></tr></table></div>',
-        }
-        results = {k: parse(k, body.encode(), diagnostic=True) for k, body in bodies.items()}
-        self.assertEqual(results['acrithis']['candidates'], ['物品'])
-        self.assertEqual(results['descendia']['candidatePools'][0]['floorLabel'], '6层')
-        self.assertEqual(results['tenet']['candidates'], ['物品'])
-        self.assertEqual(results['coda']['candidateBatches'], {'B轮': ['物品']})
-        self.assertEqual(results['coda']['displayedBatch'], 'B')
-        for key, body in bodies.items():
-            with self.assertRaises(ValueError):
-                parse(key, body.encode())
 
     def test_current_historical_and_unknown_names(self):
         body = shop(card('Violet_Archon_Shard', 'Violet Archon Shard', '200', 'Hive-Drowned_Core')
@@ -122,49 +87,38 @@ class TestCollector(unittest.TestCase):
                     + card('Riven_Splicer', 'Riven Splicer', '90', 'Sentient_Vitalizer')
                     + card('New_Item', 'New Item', '25', 'New_Cost'))
         offers = parse('natahgasa', body)['offers']
-        self.assertEqual([o['zhName'] for o in offers], ['3 天经验值加成', '荧尘储藏箱', '赤毒',
-                         '紫晶执刑官源力石', '蔚蓝执刑官 Tau 融造源力石', '裂罅熔接器', None])
-        self.assertEqual(offers[5]['costs'][0]['zhName'], 'Sentient 活化剂')
-        self.assertEqual(offers[6]['name'], 'New Item')
-        self.assertEqual(offers[6]['costs'][0], dict(name='New Cost', count=25, zhName=None))
-
-    def test_translations_match_links_not_positions(self):
-        extra = card('New_Item', 'New Item', currency='New_Cost')
-        body = shop(extra, chinese=True).decode().replace(
-            '<a href="/wiki/New_Cost"><img>', '<a href="/wiki/New_Cost" title="新材料"><img alt="新材料">').replace(
-            '<a href="/index.php?title=New_Item&amp;redlink=1">New Item', '<a href="/wiki/New_Item">新商品')
-        resource = '<a href="/wiki/Other_Cost" title="另一种材料"><img></a>'
-        body = body.replace('>Chips</div>', f'>{resource}</div>')
-        names = parse('natahgasa', body.encode(), diagnostic=True)['names']
-        self.assertEqual(names['offers'], {'New Item': '新商品'})
-        self.assertEqual(names['costs'], {'New Cost': '新材料', 'Other Cost': '另一种材料'})
-        conflict = body.replace('alt="新材料"', 'alt="不同译名"')
-        self.assertNotIn('New Cost', parse('natahgasa', conflict.encode(), diagnostic=True)['names']['costs'])
+        self.assertEqual([o['name'] for o in offers[3:]], ['Violet Archon Shard',
+                         'Tauforged Azure Archon Shard', 'Riven Splicer', 'New Item'])
+        self.assertEqual(offers[6]['costs'], [dict(name='New Cost', count=25)])
+        for offer in offers:
+            self.assertEqual(set(offer), {'name', 'count', 'multiplier', 'costs'})
+            self.assertTrue(all(set(cost) == {'name', 'count'} for cost in offer['costs']))
 
     def run_collection(self, arguments, responses):
         with (patch('sys.argv', ['collect.py', '--browser', __file__, *arguments]), patch('collect.Chromium'),
               patch('collect.ChromiumOptions'), patch('collect.time.sleep'), patch('collect.print'),
-              patch('collect.write') as write, patch('collect.read_article', side_effect=responses) as read,
-              patch('playwright.sync_api.sync_playwright'), patch('collect.read_chinese_article', read)):
+              patch('collect.write') as write, patch('collect.read_article', side_effect=responses) as read):
             result = main()
         urls = [call.args[1] for call in read.call_args_list]
         files = {call.args[0].stem: call.args[1] for call in write.call_args_list}
         return result, urls, files
 
-    def test_challenge_stops_only_affected_site(self):
-        result, urls, files = self.run_collection([], [CHALLENGE, shop(chinese=True), *([b'<div>bad</div>'] * 4)])
+    def test_challenge_stops_remaining_pages(self):
+        result, urls, files = self.run_collection([], [CHALLENGE])
         self.assertEqual(result, 1)
-        self.assertEqual(urls, [PAGES['acrithis'], ZH_PAGES['natahgasa'], *list(ZH_PAGES.values())[:-1]])
+        self.assertEqual(urls, [PAGES['acrithis']])
         self.assertEqual(files['status']['descendia'], 'not attempted')
-        self.assertTrue(files['natahgasa.zh']['diagnosticOnly'])
         self.assertNotIn('natahgasa', files)
 
-    def test_both_sites_in_default_and_partial_collection(self):
-        _, urls, _ = self.run_collection([], [b'<div>bad</div>'] * 10)
-        self.assertEqual(urls, [*PAGES.values(), ZH_PAGES['natahgasa'], *list(ZH_PAGES.values())[:-1]])
-        _, urls, _ = self.run_collection(['--pages', 'coda'], [b'<div>bad</div>', CHALLENGE])
-        self.assertEqual(urls, [PAGES['coda'], ZH_PAGES['coda']])
-        result, _, files = self.run_collection(['--pages', 'natahgasa'], [shop(), CHALLENGE])
-        self.assertEqual(result, 0)
-        self.assertEqual(files['status']['natahgasa'], 'ok')
-        self.assertNotIn('natahgasa.zh', files)
+    def test_only_english_in_default_and_partial_collection(self):
+        _, urls, files = self.run_collection([], [b'<div>bad</div>'] * 4 + [shop()])
+        self.assertEqual(urls, list(PAGES.values()))
+        self.assertEqual(len(urls), 5)
+        self.assertTrue(all(url.startswith('https://wiki.warframe.com/w/') for url in urls))
+        self.assertEqual(set(files['status']), set(PAGES))
+        _, urls, _ = self.run_collection(['--pages', 'coda'], [CHALLENGE])
+        self.assertEqual(urls, [PAGES['coda']])
+        result, urls, files = self.run_collection(['--pages', 'natahgasa'], [shop()])
+        self.assertEqual((result, urls), (0, [PAGES['natahgasa']]))
+        self.assertEqual(set(files), {'status', 'natahgasa'})
+        self.assertEqual(files['status'], {'natahgasa': 'ok'})
