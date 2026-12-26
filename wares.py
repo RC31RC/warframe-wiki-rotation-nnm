@@ -2,7 +2,7 @@
 import re
 from urllib.parse import unquote, urlsplit
 
-from sources import validate_natahgasa
+from sources import is_translation, localize_natahgasa, validate_natahgasa
 
 NUMBER = r'(?:[1-9][0-9]{0,2}(?:,[0-9]{3})+|[1-9][0-9]*)'
 
@@ -34,6 +34,11 @@ def parse_cards(cards, prefix):
             costs.append({'name': resource, 'count': int(amount.replace(',', ''))})
         name = wiki_name(product, prefix)
         match = re.fullmatch(rf'(?:({NUMBER})\s*[xX×]\s*)?(?:({NUMBER})\s+)?{re.escape(name)}', text(label))
+        if not match and prefix == '/wiki/' and wiki_name(label, prefix) == name:
+            # 中文页可能已翻译商品标题，身份仍来自两个相同的词条链接。
+            match = re.fullmatch(rf'(?:({NUMBER})\s*[xX×]\s*)?(?:({NUMBER})\s+)?(.+)', text(label))
+            if match and not is_translation(match[3]):
+                match = None
         if not match:
             raise ValueError('invalid wares label')
         offers.append({'name': name, 'count': int((match[2] or '1').replace(',', '')),
@@ -50,4 +55,4 @@ def weekly_wares(root):
     if not match or section.xpath('.//span[@class="loopTime"]/text()') != ['7D']:
         raise ValueError('unexpected wares interval')
     cards = section.xpath('./div[@class="offeringsBox"]')
-    return {'dateLabel': match[1], 'offers': parse_cards(cards, '/w/')}
+    return localize_natahgasa({'dateLabel': match[1], 'offers': parse_cards(cards, '/w/')})

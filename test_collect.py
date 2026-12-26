@@ -62,9 +62,9 @@ class TestCollector(unittest.TestCase):
         booster, cache, kuva, cipher = data['offers']
         self.assertEqual((booster['name'], booster['count']), ('3 Day Affinity Booster', 1))
         self.assertEqual((cache['name'], cache['multiplier'], cache['count']), ('Vosfor Cache', 5, 1))
-        self.assertEqual(kuva, dict(name='Kuva', count=20000, multiplier=5,
-                                    costs=[dict(name='Hydraulystic Fluid', count=40)]))
-        self.assertEqual(cipher['costs'], [dict(name='Chips', count=10000)])
+        self.assertEqual(kuva, dict(name='Kuva', zhName='赤毒', count=20000, multiplier=5,
+                                    costs=[dict(name='Hydraulystic Fluid', zhName='液压流体', count=40)]))
+        self.assertEqual(cipher['costs'], [dict(name='Chips', zhName='筹码', count=10000)])
 
     def test_natahgasa_boundaries(self):
         nine = shop(''.join(card(f'Item_{i}', f'Item {i}') for i in range(6)))
@@ -83,8 +83,8 @@ class TestCollector(unittest.TestCase):
     def test_natahgasa_all_costs_and_independent_chinese_cards(self):
         source = shop().replace(b'>40</span></a>', b'>40</span></a><a href="/w/Chips"><img></a><a href="/w/Chips">200</a>')
         primary = parse('natahgasa', source)
-        self.assertEqual(primary['offers'][-1]['costs'], [dict(name='Hydraulystic Fluid', count=40),
-                                                         dict(name='Chips', count=200)])
+        self.assertEqual(primary['offers'][-1]['costs'], [dict(name='Hydraulystic Fluid', zhName='液压流体', count=40),
+                                                         dict(name='Chips', zhName='筹码', count=200)])
         diagnostic = parse('natahgasa', shop(chinese=True), diagnostic=True)
         self.assertEqual(len(diagnostic['offers']), 3)
         self.assertIn('少列 1 项', comparison('natahgasa', primary, diagnostic))
@@ -116,26 +116,52 @@ class TestCollector(unittest.TestCase):
             with self.assertRaises(ValueError):
                 parse(key, body.encode())
 
+    def test_current_historical_and_unknown_names(self):
+        body = shop(card('Violet_Archon_Shard', 'Violet Archon Shard', '200', 'Hive-Drowned_Core')
+                    + card('Tauforged_Azure_Archon_Shard', 'Tauforged Azure Archon Shard')
+                    + card('Riven_Splicer', 'Riven Splicer', '90', 'Sentient_Vitalizer')
+                    + card('New_Item', 'New Item', '25', 'New_Cost'))
+        offers = parse('natahgasa', body)['offers']
+        self.assertEqual([o['zhName'] for o in offers], ['3 天经验值加成', '荧尘储藏箱', '赤毒',
+                         '紫晶执刑官源力石', '蔚蓝执刑官 Tau 融造源力石', '裂罅熔接器', None])
+        self.assertEqual(offers[5]['costs'][0]['zhName'], 'Sentient 活化剂')
+        self.assertEqual(offers[6]['name'], 'New Item')
+        self.assertEqual(offers[6]['costs'][0], dict(name='New Cost', count=25, zhName=None))
+
+    def test_translations_match_links_not_positions(self):
+        extra = card('New_Item', 'New Item', currency='New_Cost')
+        body = shop(extra, chinese=True).decode().replace(
+            '<a href="/wiki/New_Cost"><img>', '<a href="/wiki/New_Cost" title="新材料"><img alt="新材料">').replace(
+            '<a href="/index.php?title=New_Item&amp;redlink=1">New Item', '<a href="/wiki/New_Item">新商品')
+        resource = '<a href="/wiki/Other_Cost" title="另一种材料"><img></a>'
+        body = body.replace('>Chips</div>', f'>{resource}</div>')
+        names = parse('natahgasa', body.encode(), diagnostic=True)['names']
+        self.assertEqual(names['offers'], {'New Item': '新商品'})
+        self.assertEqual(names['costs'], {'New Cost': '新材料', 'Other Cost': '另一种材料'})
+        conflict = body.replace('alt="新材料"', 'alt="不同译名"')
+        self.assertNotIn('New Cost', parse('natahgasa', conflict.encode(), diagnostic=True)['names']['costs'])
+
     def run_collection(self, arguments, responses):
         with (patch('sys.argv', ['collect.py', '--browser', __file__, *arguments]), patch('collect.Chromium'),
               patch('collect.ChromiumOptions'), patch('collect.time.sleep'), patch('collect.print'),
-              patch('collect.write') as write, patch('collect.read_article', side_effect=responses) as read):
+              patch('collect.write') as write, patch('collect.read_article', side_effect=responses) as read,
+              patch('playwright.sync_api.sync_playwright'), patch('collect.read_chinese_article', read)):
             result = main()
         urls = [call.args[1] for call in read.call_args_list]
         files = {call.args[0].stem: call.args[1] for call in write.call_args_list}
         return result, urls, files
 
     def test_challenge_stops_only_affected_site(self):
-        result, urls, files = self.run_collection([], [CHALLENGE, *([b'<div>bad</div>'] * 4), shop(chinese=True)])
+        result, urls, files = self.run_collection([], [CHALLENGE, shop(chinese=True), *([b'<div>bad</div>'] * 4)])
         self.assertEqual(result, 1)
-        self.assertEqual(urls, [PAGES['acrithis'], *ZH_PAGES.values()])
+        self.assertEqual(urls, [PAGES['acrithis'], ZH_PAGES['natahgasa'], *list(ZH_PAGES.values())[:-1]])
         self.assertEqual(files['status']['descendia'], 'not attempted')
         self.assertTrue(files['natahgasa.zh']['diagnosticOnly'])
         self.assertNotIn('natahgasa', files)
 
     def test_both_sites_in_default_and_partial_collection(self):
         _, urls, _ = self.run_collection([], [b'<div>bad</div>'] * 10)
-        self.assertEqual(urls, [*PAGES.values(), *ZH_PAGES.values()])
+        self.assertEqual(urls, [*PAGES.values(), ZH_PAGES['natahgasa'], *list(ZH_PAGES.values())[:-1]])
         _, urls, _ = self.run_collection(['--pages', 'coda'], [b'<div>bad</div>', CHALLENGE])
         self.assertEqual(urls, [PAGES['coda'], ZH_PAGES['coda']])
         result, _, files = self.run_collection(['--pages', 'natahgasa'], [shop(), CHALLENGE])

@@ -2,7 +2,7 @@ name: Wiki rotation data
 on:
   push:
     branches: [main]
-    paths: ['*.py', 'requirements.txt', '.github/workflows/probe.yml']
+    paths: ['*.py', 'data/natahgasa.zh-CN.json', 'requirements.txt', '.github/workflows/probe.yml']
   workflow_dispatch:
     inputs:
       runner:
@@ -29,7 +29,7 @@ jobs:
   probe:
     if: github.event_name != 'schedule' || vars.ENABLE_WIKI_PROBE == 'true'
     runs-on: ${{ inputs.runner || 'ubuntu-24.04' }}
-    # 双站十页共用一个浏览器，每页最多 85 秒，另留页面间隔和环境安装时间。
+    # 双站十页串行访问，每页最多 85 秒，另留页面间隔和环境安装时间。
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v6
@@ -128,7 +128,7 @@ jobs:
           set -euo pipefail
           python3 publish.py
           if [[ ! -f data/latest/rotations.json ]]; then exit 1; fi
-          git add -- data/latest/rotations.json
+          git add -- data/latest/rotations.json data/natahgasa.zh-CN.json
           if git diff --cached --quiet; then exit 0; fi
           tag="rotation-$(date -u +%Y%m%d%H%M%S)"
           git config user.name 'github-actions[bot]'

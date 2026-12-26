@@ -1,4 +1,7 @@
-"""发布任务只使用标准库，中文站仅供采集阶段诊断。"""
+"""轮换来源和校验规则。发布任务只使用标准库。"""
+import json
+import re
+from pathlib import Path
 from urllib.parse import quote
 
 PAGES = {
@@ -15,6 +18,31 @@ ZH_PAGES = {
         'coda': '埃莉诺', 'natahgasa': '娜塔喀萨',
     }.items()
 }
+
+
+NAME_FILE = Path(__file__).parent / 'data/natahgasa.zh-CN.json'
+
+
+def read_names():
+    return json.loads(NAME_FILE.read_text(encoding='utf-8'))
+
+
+def is_translation(value):
+    """仅接收有中文、无标记和控制字符的短名称。"""
+    return (isinstance(value, str) and 0 < len(value) <= 100 and value == value.strip()
+            and value.isprintable() and re.search('[一-鿿]', value) is not None
+            and not any(part in value for part in ('<', '>', '页面不存在', '未知', '待翻译')))
+
+
+def localize_natahgasa(data, names=None):
+    """仅按已核对的英文名补充中文，未知名称保留原值且 zhName 为空。"""
+    if names is None:
+        names = read_names()
+    offers = []
+    for offer in data['offers']:
+        costs = [dict(cost, zhName=names['costs'].get(cost['name'])) for cost in offer['costs']]
+        offers.append(dict(offer, zhName=names['offers'].get(offer['name']), costs=costs))
+    return dict(data, offers=offers)
 
 
 def validate_natahgasa(offers):

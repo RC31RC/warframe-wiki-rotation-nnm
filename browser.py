@@ -61,3 +61,51 @@ def read_article(tab, url, seconds, limit):
     if status == 403:
         return ACCESS_DENIED
     return MISSING_ARTICLE if status == 200 else DOCUMENT_FAILED
+
+
+def read_chinese_article(context, url, seconds, limit):
+    """中文站使用独立的 Playwright 上下文，每页一次导航，只接收目标正文。"""
+    from playwright.sync_api import TimeoutError as PlaywrightTimeout
+
+    page = context.new_page()
+    target = urlsplit(url)
+    status = None
+    challenge = False
+
+    def document(response):
+        nonlocal status, challenge
+        if response.frame != page.main_frame or response.request.resource_type != 'document':
+            return
+        status = response.status
+        challenge = response.headers.get('cf-mitigated') == 'challenge'
+        if challenge:
+            print(f'{target.hostname} Cloudflare challenge (HTTP {status})', flush=True)
+
+    page.on('response', document)
+    deadline = monotonic() + seconds
+    try:
+        page.goto(url, wait_until='domcontentloaded', timeout=seconds * 1000)
+        if status == 429:
+            return RATE_LIMITED
+        if status == 403 and not challenge:
+            return ACCESS_DENIED
+        article = page.locator('#mw-content-text .mw-parser-output').first
+        article.wait_for(state='attached', timeout=max(1, (deadline - monotonic()) * 1000))
+        body = article.inner_html(timeout=max(1, (deadline - monotonic()) * 1000)).encode('utf-8')
+        if urlsplit(page.url)[:3] != target[:3]:
+            return WRONG_PAGE
+        if challenge:
+            return CHALLENGE
+        if status != 200:
+            return DOCUMENT_FAILED
+        if len(body) > limit:
+            return TOO_LARGE
+        return b'<div>' + body + b'</div>'
+    except PlaywrightTimeout:
+        if challenge:
+            return CHALLENGE
+        if status == 429:
+            return RATE_LIMITED
+        return MISSING_ARTICLE if status == 200 else DOCUMENT_FAILED
+    finally:
+        page.close()

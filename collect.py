@@ -11,7 +11,7 @@ from pathlib import Path
 from lxml import html
 from DrissionPage import Chromium, ChromiumOptions
 
-from browser import read_article, RATE_LIMITED, CHALLENGE, ACCESS_DENIED
+from browser import read_article, read_chinese_article, RATE_LIMITED, CHALLENGE, ACCESS_DENIED
 from diagnostics import comparison, parse_chinese
 from sources import PAGES, ZH_PAGES
 from wares import text, weekly_wares
@@ -101,6 +101,40 @@ def write(path, payload):
             Path(stream.name).unlink(missing_ok=True)
 
 
+def collect_site(keys, directory, fixtures, report, primary, read, *, diagnostic=False):
+    suffix, pages = ('.zh', ZH_PAGES) if diagnostic else ('', PAGES)
+    for index, key in enumerate(keys):
+        name = key + suffix
+        url = pages[key]
+        try:
+            if fixtures:
+                body = (fixtures / (FILES[key] + suffix + '.html')).read_bytes()
+            else:
+                if index:
+                    time.sleep(6)
+                body = read(url)
+                if isinstance(body, int):
+                    report[name] = f'browser exit {body}'
+                    if body in (RATE_LIMITED, CHALLENGE, ACCESS_DENIED):
+                        break
+                    continue
+            data = parse(key, body, diagnostic=diagnostic)
+            payload = {'schema': 1, 'source': url, 'kind': key, 'replay': bool(fixtures),
+                       'fetchedAt': None if fixtures else datetime.now(timezone.utc).isoformat(),
+                       'data': data}
+            if diagnostic:
+                payload['diagnosticOnly'] = True
+                payload['comparison'] = comparison(key, primary.get(key), data)
+            write(directory / (name + '.json'), payload)
+            if not diagnostic:
+                primary[key] = data
+            report[name] = 'ok'
+        except Exception as failure:
+            report[name] = type(failure).__name__
+        finally:
+            print(name, report[name], flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--fixtures', type=Path)
@@ -108,53 +142,39 @@ def main():
     parser.add_argument('--pages', nargs='+', choices=PAGES, default=list(PAGES))
     args = parser.parse_args()
     directory = Path('replay' if args.fixtures else 'out')
-    browser = None
     keys = list(dict.fromkeys(args.pages))
     report = dict.fromkeys([key + suffix for suffix in ('', '.zh') for key in keys], 'not attempted')
     primary = {}
+    if not args.fixtures and (not args.browser or not Path(args.browser).is_file()):
+        parser.error('Specify a full Chromium executable with --browser')
+    # 中文站先取有本地化用途的商店。两个站点各用独立浏览器，串行释放资源。
+    chinese_keys = sorted(keys, key=lambda key: key != 'natahgasa')
     try:
-        if not args.fixtures:
-            if not args.browser or not Path(args.browser).is_file():
-                parser.error('Specify a full Chromium executable with --browser')
+        if args.fixtures:
+            collect_site(keys, directory, args.fixtures, report, primary, None)
+            collect_site(chinese_keys, directory, args.fixtures, report, primary, None, diagnostic=True)
+        else:
             browser = Chromium(ChromiumOptions(read_file=False).auto_port().headless(False).set_browser_path(args.browser))
-        # 同一浏览器依次访问两站，验证失败仅停止本站，绝不拿另一站的内容替代。
-        for suffix, pages in [('', PAGES), ('.zh', ZH_PAGES)]:
-            diagnostic = bool(suffix)
-            for index, key in enumerate(keys):
-                name = key + suffix
-                url = pages[key]
-                try:
-                    if args.fixtures:
-                        body = (args.fixtures / (FILES[key] + suffix + '.html')).read_bytes()
-                    else:
-                        if diagnostic or index:
-                            time.sleep(6)
-                        body = read_article(browser.latest_tab, url, 85, LIMIT)
-                        if isinstance(body, int):
-                            report[name] = f'browser exit {body}'
-                            if body in (RATE_LIMITED, CHALLENGE, ACCESS_DENIED):
-                                break
-                            continue
-                    data = parse(key, body, diagnostic=diagnostic)
-                    payload = {'schema': 1, 'source': url, 'kind': key, 'replay': bool(args.fixtures),
-                               'fetchedAt': None if args.fixtures else datetime.now(timezone.utc).isoformat(),
-                               'data': data}
-                    if diagnostic:
-                        payload['diagnosticOnly'] = True
-                        payload['comparison'] = comparison(key, primary.get(key), data)
-                    write(directory / (name + '.json'), payload)
-                    if not diagnostic:
-                        primary[key] = data
-                    report[name] = 'ok'
-                except Exception as failure:
-                    report[name] = type(failure).__name__
-                finally:
-                    print(name, report[name], flush=True)
+            try:
+                collect_site(keys, directory, None, report, primary,
+                             lambda url: read_article(browser.latest_tab, url, 85, LIMIT))
+            finally:
+                browser.quit()
+            # 中文站或其浏览器不可用时仍保留已采集的英文数据。
+            try:
+                from playwright.sync_api import sync_playwright
+                with sync_playwright() as playwright:
+                    chrome = playwright.chromium.launch(executable_path=args.browser, headless=False)
+                    try:
+                        context = chrome.new_context()
+                        collect_site(chinese_keys, directory, None, report, primary,
+                                     lambda url: read_chinese_article(context, url, 85, LIMIT), diagnostic=True)
+                    finally:
+                        chrome.close()
+            except Exception as failure:
+                print(f'::warning::Chinese browser unavailable ({type(failure).__name__})', flush=True)
     finally:
         write(directory / 'status.json', report)
-        if browser:
-            browser.quit()
-    # 诊断站的故障显示在任务摘要，不阻塞英文数据。
     return int(any(report[key] != 'ok' for key in keys))
 
 

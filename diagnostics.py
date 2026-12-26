@@ -1,7 +1,36 @@
-"""灰机 Wiki 的候选池、倒计时以及与英文页的差异，只随运行产物保留。"""
+"""灰机 Wiki 只提供名称线索与对比诊断，不提供发布用的库存或价格。"""
 import re
 
-from wares import parse_cards, text
+from sources import is_translation
+from wares import NUMBER, parse_cards, text, wiki_name
+
+
+def chinese_names(root, cards):
+    """按链接中的英文键收集译名。剔除冲突，不通过排列位置关联两个站点。"""
+    candidates = {'offers': {}, 'costs': {}}
+
+    def remember(section, icon, label=None):
+        key = wiki_name(icon, '/wiki/')
+        values = [icon.get('title', ''), *icon.xpath('.//img/@alt')]
+        if label is not None and label.get('href') == icon.get('href'):
+            values.append(text(label))
+        for value in values:
+            value = ' '.join(value.split())
+            if section == 'offers':
+                value = re.sub(rf'^{NUMBER}\s*[xX×]\s*(?:{NUMBER}\s+)?', '', value)
+            if is_translation(value):
+                candidates[section].setdefault(key, set()).add(value)
+
+    for card in cards:
+        *resources, product = card.xpath('.//a[.//img]')
+        remember('offers', product, card.xpath('.//a[not(.//img)]')[-1])
+        for icon in resources:
+            remember('costs', icon)
+    # 中文卡片经常只列第一份材料。资源表仅供按键查名，不能据此补价格。
+    for icon in root.xpath('//*[@id="mw-customcollapsible-Possible_Required_Resources"]//a[.//img and starts-with(@href, "/wiki/")]'):
+        remember('costs', icon)
+    return {section: {key: next(iter(values)) for key, values in entries.items() if len(values) == 1}
+            for section, entries in candidates.items()}
 
 
 def parse_chinese(key, root):
@@ -14,7 +43,9 @@ def parse_chinese(key, root):
         wares, = root.xpath('//*[@id="mw-customcollapsible-Wares"]')
         if timer.getparent().getparent() != wares.getparent():
             raise ValueError('unrelated countdown')
-        data['offers'] = parse_cards(wares.xpath('./div'), '/wiki/')
+        cards = wares.xpath('./div')
+        data['offers'] = parse_cards(cards, '/wiki/')
+        data['names'] = chinese_names(root, cards)
     elif key == 'acrithis':
         if timer.getparent().getparent().get('id') != 'mw-customcollapsible-Acrithis':
             raise ValueError('unexpected shop')
@@ -65,7 +96,8 @@ def comparison(key, primary, diagnostic):
             other = chinese[name]
             if (item['count'], item['multiplier']) != (other['count'], other['multiplier']):
                 return '两站商品数量不同'
-            if any(cost not in item['costs'] for cost in other['costs']):
+            prices = {cost['name']: cost['count'] for cost in item['costs']}
+            if any(prices.get(cost['name']) != cost['count'] for cost in other['costs']):
                 return '两站材料或价格不同'
             missing += len(item['costs']) - len(other['costs'])
         return f'两站 {len(english)} 件商品一致，中文页少列 {missing} 项材料'
