@@ -250,13 +250,16 @@
             "costs": [
               {
                 "name": "Chips",
-                "count": 10000
+                "count": 10000,
+                "zhName": "筹码"
               },
               {
                 "name": "Hydraulystic Fluid",
-                "count": 40
+                "count": 40,
+                "zhName": "液压流体"
               }
-            ]
+            ],
+            "zhName": "裂罅破解器"
           },
           {
             "name": "Umbra Forma",
@@ -265,13 +268,16 @@
             "costs": [
               {
                 "name": "Chimeric Distillate",
-                "count": 32
+                "count": 32,
+                "zhName": "嵌合蒸馏液"
               },
               {
                 "name": "Lastbloom Signet",
-                "count": 214
+                "count": 214,
+                "zhName": "终绽图章"
               }
-            ]
+            ],
+            "zhName": "Umbra Forma"
           },
           {
             "name": "3 Day Affinity Booster",
@@ -280,13 +286,16 @@
             "costs": [
               {
                 "name": "Hive-Drowned Core",
-                "count": 250
+                "count": 250,
+                "zhName": "巢溺核心"
               },
               {
                 "name": "Lastbloom Signet",
-                "count": 120
+                "count": 120,
+                "zhName": "终绽图章"
               }
-            ]
+            ],
+            "zhName": "3 天经验值加成"
           },
           {
             "name": "Exilus Weapon Adapter",
@@ -295,13 +304,16 @@
             "costs": [
               {
                 "name": "Hive-Drowned Core",
-                "count": 200
+                "count": 200,
+                "zhName": "巢溺核心"
               },
               {
                 "name": "Universal Amniotika",
-                "count": 40
+                "count": 40,
+                "zhName": "通用羊水"
               }
-            ]
+            ],
+            "zhName": "武器特殊功能槽连接器"
           },
           {
             "name": "Tauforged Azure Archon Shard",
@@ -310,13 +322,16 @@
             "costs": [
               {
                 "name": "Universal Amniotika",
-                "count": 64
+                "count": 64,
+                "zhName": "通用羊水"
               },
               {
                 "name": "Chips",
-                "count": 38706
+                "count": 38706,
+                "zhName": "筹码"
               }
-            ]
+            ],
+            "zhName": "蔚蓝执刑官 Tau 融造源力石"
           },
           {
             "name": "Violet Archon Shard",
@@ -325,13 +340,16 @@
             "costs": [
               {
                 "name": "Hive-Drowned Core",
-                "count": 200
+                "count": 200,
+                "zhName": "巢溺核心"
               },
               {
                 "name": "Distilled Lashali",
-                "count": 120
+                "count": 120,
+                "zhName": "提纯拉沙利"
               }
-            ]
+            ],
+            "zhName": "紫晶执刑官源力石"
           },
           {
             "name": "Vosfor Cache",
@@ -340,13 +358,16 @@
             "costs": [
               {
                 "name": "Lastbloom Signet",
-                "count": 90
+                "count": 90,
+                "zhName": "终绽图章"
               },
               {
                 "name": "Chimeric Distillate",
-                "count": 20
+                "count": 20,
+                "zhName": "嵌合蒸馏液"
               }
-            ]
+            ],
+            "zhName": "荧尘储藏箱"
           },
           {
             "name": "Kuva",
@@ -355,13 +376,16 @@
             "costs": [
               {
                 "name": "Hydraulystic Fluid",
-                "count": 40
+                "count": 40,
+                "zhName": "液压流体"
               },
               {
                 "name": "Hive-Drowned Core",
-                "count": 200
+                "count": 200,
+                "zhName": "巢溺核心"
               }
-            ]
+            ],
+            "zhName": "赤毒"
           }
         ]
       }
