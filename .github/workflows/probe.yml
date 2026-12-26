@@ -29,7 +29,8 @@ jobs:
   probe:
     if: github.event_name != 'schedule' || vars.ENABLE_WIKI_PROBE == 'true'
     runs-on: ${{ inputs.runner || 'ubuntu-24.04' }}
-    timeout-minutes: 12
+    # 双站十页共用一个浏览器，每页最多 85 秒，另留页面间隔和环境安装时间。
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v6
         with:
@@ -86,7 +87,11 @@ jobs:
           import json, os
           with open('out/status.json') as source, open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as report:
               for name, status in json.load(source).items():
-                  print(f'- {name} · {status}', file=report)
+                  detail = ''
+                  if name.endswith('.zh') and status == 'ok':
+                      with open(f'out/{name}.json') as diagnostic:
+                          detail = ' · ' + json.load(diagnostic)['comparison']
+                  print(f'- {name} · {status}{detail}', file=report)
           PYTHON
           fi
       - name: Save observations and per-page results

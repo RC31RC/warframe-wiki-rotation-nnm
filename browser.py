@@ -31,9 +31,14 @@ def read_article(tab, url, seconds, limit):
         packet = tab.listen.wait(timeout=0.25, raise_err=False)
         if packet and urlsplit(packet.url)[:3] in targets:
             status = packet.response.status
+            if status is None:
+                continue
             if status == 429:
                 return RATE_LIMITED
-            challenge = status is not None and packet.response.headers.get('cf-mitigated') == 'challenge'
+            challenged = packet.response.headers.get('cf-mitigated') == 'challenge'
+            if challenged and not challenge:
+                print(f'{requested.hostname} Cloudflare challenge (HTTP {status})', flush=True)
+            challenge = challenged
         try:
             if status != 200 or challenge:
                 continue

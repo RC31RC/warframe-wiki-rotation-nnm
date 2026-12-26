@@ -1,4 +1,4 @@
-"""只生成四组结构化观测。不能从抓取时间推断玩家的上报时间。"""
+"""只生成结构化轮换观测。不能从抓取时间推断玩家的上报时间。"""
 import argparse
 import json
 import os
@@ -10,21 +10,18 @@ from pathlib import Path
 
 from lxml import html
 from DrissionPage import Chromium, ChromiumOptions
-from browser import read_article, RATE_LIMITED, CHALLENGE, ACCESS_DENIED
 
-PAGES = {
-    'acrithis': 'Acrithis/Current_Offerings',
-    'descendia': 'The_Descendia',
-    'tenet': 'Ergo_Glast',
-    'coda': 'Eleanor',
+from browser import read_article, RATE_LIMITED, CHALLENGE, ACCESS_DENIED
+from diagnostics import comparison, parse_chinese
+from sources import PAGES, ZH_PAGES
+from wares import text, weekly_wares
+
+FILES = {
+    'acrithis': 'Acrithis', 'descendia': 'Descendia', 'tenet': 'Ergo_Glast',
+    'coda': 'Eleanor_Nightingale', 'natahgasa': 'Natahgasa',
 }
-FILES = dict(zip(PAGES, ['Acrithis', 'Descendia', 'Ergo_Glast', 'Eleanor_Nightingale']))
 ELEMENTS = {'Cold', 'Electricity', 'Heat', 'Impact', 'Magnetic', 'Radiation', 'Toxin'}
 LIMIT = 3 * 1024 * 1024
-
-
-def text(node):
-    return ' '.join(node.text_content().split())
 
 
 def reward(value, offer=False):
@@ -38,10 +35,14 @@ def reward(value, offer=False):
     return {'name': name, 'count': count}
 
 
-def parse(key, body):
+def parse(key, body, *, diagnostic=False):
     if not body or len(body) > LIMIT:
         raise ValueError('invalid size')
     root = html.fromstring(body.decode('utf-8'))
+    if diagnostic:
+        return parse_chinese(key, root)
+    if key == 'natahgasa':
+        return weekly_wares(root)
     if key == 'acrithis':
         lines = [text(p) for p in root.xpath('.//p') if text(p).startswith('Currently reported')]
         line, = lines
@@ -108,40 +109,53 @@ def main():
     args = parser.parse_args()
     directory = Path('replay' if args.fixtures else 'out')
     browser = None
-    report = dict.fromkeys(args.pages, 'not attempted')
+    keys = list(dict.fromkeys(args.pages))
+    report = dict.fromkeys([key + suffix for suffix in ('', '.zh') for key in keys], 'not attempted')
+    primary = {}
     try:
         if not args.fixtures:
             if not args.browser or not Path(args.browser).is_file():
                 parser.error('Specify a full Chromium executable with --browser')
             browser = Chromium(ChromiumOptions(read_file=False).auto_port().headless(False).set_browser_path(args.browser))
-        for i, key in enumerate(args.pages):
-            url = 'https://wiki.warframe.com/w/' + PAGES[key]
-            try:
-                if args.fixtures:
-                    body = (args.fixtures / (FILES[key] + '.html')).read_bytes()
-                else:
-                    if i:
-                        time.sleep(6)
-                    body = read_article(browser.latest_tab, url, 85, LIMIT)
-                    if isinstance(body, int):
-                        report[key] = f'browser exit {body}'
-                        if body in (RATE_LIMITED, CHALLENGE, ACCESS_DENIED):
-                            break
-                        continue
-                payload = {'schema': 1, 'source': url, 'kind': key, 'replay': bool(args.fixtures),
-                           'fetchedAt': None if args.fixtures else datetime.now(timezone.utc).isoformat(),
-                           'data': parse(key, body)}
-                write(directory / (key + '.json'), payload)
-                report[key] = 'ok'
-            except Exception as failure:
-                report[key] = type(failure).__name__
-            finally:
-                print(key, report[key], flush=True)
+        # 同一浏览器依次访问两站，验证失败仅停止本站，绝不拿另一站的内容替代。
+        for suffix, pages in [('', PAGES), ('.zh', ZH_PAGES)]:
+            diagnostic = bool(suffix)
+            for index, key in enumerate(keys):
+                name = key + suffix
+                url = pages[key]
+                try:
+                    if args.fixtures:
+                        body = (args.fixtures / (FILES[key] + suffix + '.html')).read_bytes()
+                    else:
+                        if diagnostic or index:
+                            time.sleep(6)
+                        body = read_article(browser.latest_tab, url, 85, LIMIT)
+                        if isinstance(body, int):
+                            report[name] = f'browser exit {body}'
+                            if body in (RATE_LIMITED, CHALLENGE, ACCESS_DENIED):
+                                break
+                            continue
+                    data = parse(key, body, diagnostic=diagnostic)
+                    payload = {'schema': 1, 'source': url, 'kind': key, 'replay': bool(args.fixtures),
+                               'fetchedAt': None if args.fixtures else datetime.now(timezone.utc).isoformat(),
+                               'data': data}
+                    if diagnostic:
+                        payload['diagnosticOnly'] = True
+                        payload['comparison'] = comparison(key, primary.get(key), data)
+                    write(directory / (name + '.json'), payload)
+                    if not diagnostic:
+                        primary[key] = data
+                    report[name] = 'ok'
+                except Exception as failure:
+                    report[name] = type(failure).__name__
+                finally:
+                    print(name, report[name], flush=True)
     finally:
         write(directory / 'status.json', report)
         if browser:
             browser.quit()
-    return int(any(v != 'ok' for v in report.values()))
+    # 诊断站的故障显示在任务摘要，不阻塞英文数据。
+    return int(any(report[key] != 'ok' for key in keys))
 
 
 if __name__ == '__main__':

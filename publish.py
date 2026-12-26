@@ -1,19 +1,35 @@
 """将本次成功观测合并到独立版本中。旧观测永不因再次下载而延长有效期。"""
 import json
 import os
+import re
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from sources import PAGES, validate_natahgasa
+
 UTC = timezone.utc
-PAGES = {'acrithis': 'Acrithis/Current_Offerings', 'descendia': 'The_Descendia',
-         'tenet': 'Ergo_Glast', 'coda': 'Eleanor'}
 ANCHORS = {'tenet': datetime(2015, 12, 3, tzinfo=UTC), 'coda': datetime(2026, 3, 25, tzinfo=UTC)}
 TARGET = Path('data/latest/rotations.json')
 
 
+def check_wares_label(label, seen):
+    """英文站更新标签可能省略年份。只在已观测的本周日期内匹配，避免跨年和未来日期。"""
+    match = re.fullmatch(r'([A-Za-z]+),? (\d{1,2})(?:st|nd|rd|th)?(?:,? (\d{4}))?', label)
+    if not match:
+        raise ValueError('invalid weekly update')
+    today = seen.astimezone(UTC).date()
+    for offset in range(today.weekday() + 1):
+        day = today - timedelta(days=offset)
+        if (match[1] == day.strftime('%B') and int(match[2]) == day.day
+                and (not match[3] or int(match[3]) == day.year)):
+            return
+    raise ValueError('stale weekly update')
+
+
 def observation(key, raw, now):
-    source = 'https://wiki.warframe.com/w/' + PAGES[key]
-    if (raw['replay'] is not False or raw['schema'] != 1 or raw['kind'] != key or raw['source'] != source):
+    source = PAGES[key]
+    if (raw.get('diagnosticOnly') or raw['replay'] is not False or raw['schema'] != 1
+            or raw['kind'] != key or raw['source'] != source):
         raise ValueError('unexpected source')
     seen = datetime.fromisoformat(raw['fetchedAt'])
     if not timedelta() <= now - seen < timedelta(hours=1):
@@ -27,6 +43,12 @@ def observation(key, raw, now):
         batch = ('B' if index % 2 == 0 else 'A') if key == 'coda' else None
         if data['batch'] != batch or not data['weapons']:
             raise ValueError('wrong batch')
+    elif key == 'natahgasa':
+        validate_natahgasa(data['offers'])
+        check_wares_label(data['dateLabel'], seen)
+        day = seen.astimezone(UTC).replace(hour=0, minute=0, second=0, microsecond=0)
+        end = day + timedelta(days=7 - day.weekday())
+        start = end - timedelta(days=7)
     else:
         fmt = '%B %d, %Y' if key == 'acrithis' else 'Week Of: %m/%d/%Y'
         label = datetime.strptime(data['dateLabel'], fmt).replace(tzinfo=UTC)
@@ -51,9 +73,15 @@ def merge(previous, directory, now):
             print(f'::warning::Skipped {key} ({type(error).__name__})')
             continue
         old = reports.get(key)
-        # 无上报日期的武器表沿用首次观测，跨轮未改的表不能算新一轮。
-        if old and (old['data'] == row['data'] or old['observedAt'] >= row['observedAt']):
-            continue
+        if old:
+            # 无上报日期的表沿用首次观测，商品位置调整也不能给旧周续期。
+            if old['observedAt'] >= row['observedAt'] or old['data'] == row['data']:
+                continue
+            if key == 'natahgasa' and old['data']['dateLabel'] == row['data']['dateLabel']:
+                before = {item['name']: item for item in old['data']['offers']}
+                after = {item['name']: item for item in row['data']['offers']}
+                if before == after:
+                    continue
         reports[key] = row
     return {'schema': 1, 'reports': list(reports.values())}
 
