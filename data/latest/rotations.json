@@ -192,45 +192,45 @@
     {
       "kind": "coda",
       "source": "https://wiki.warframe.com/w/Eleanor",
-      "observedAt": "2026-12-22T00:58:27.044786+00:00",
-      "expiry": "2026-12-26T00:00:00+00:00",
+      "observedAt": "2026-12-26T06:32:59.828650+00:00",
+      "expiry": "2026-12-30T00:00:00+00:00",
       "data": {
-        "batch": "B",
+        "batch": "A",
         "weapons": [
           {
-            "name": "Coda Bassocyst",
-            "element": "TOXIN",
-            "bonusPercent": 31.7
+            "name": "Coda Catabolyst",
+            "element": "HEAT",
+            "bonusPercent": 26.7
           },
           {
-            "name": "Coda Bubonico",
+            "name": "Coda Hema",
+            "element": "RADIATION",
+            "bonusPercent": 42.2
+          },
+          {
+            "name": "Coda Mire",
+            "element": "HEAT",
+            "bonusPercent": 25.1
+          },
+          {
+            "name": "Coda Motovore",
+            "element": "HEAT",
+            "bonusPercent": 25.5
+          },
+          {
+            "name": "Coda Pox",
             "element": "IMPACT",
-            "bonusPercent": 56.4
+            "bonusPercent": 25.2
           },
           {
-            "name": "Coda Caustacyst",
-            "element": "HEAT",
-            "bonusPercent": 25.4
+            "name": "Coda Sporothrix",
+            "element": "RADIATION",
+            "bonusPercent": 25.1
           },
           {
-            "name": "Coda Hirudo",
-            "element": "TOXIN",
-            "bonusPercent": 30.7
-          },
-          {
-            "name": "Coda Pathocyst",
-            "element": "HEAT",
-            "bonusPercent": 25.4
-          },
-          {
-            "name": "Coda Synapse",
-            "element": "COLD",
-            "bonusPercent": 37.1
-          },
-          {
-            "name": "Coda Tysis",
-            "element": "MAGNETIC",
-            "bonusPercent": 36.7
+            "name": "Dual Coda Torxica",
+            "element": "RADIATION",
+            "bonusPercent": 39.3
           }
         ]
       }
