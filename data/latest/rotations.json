@@ -4,13 +4,13 @@
     {
       "kind": "acrithis",
       "source": "https://wiki.warframe.com/w/Acrithis/Current_Offerings",
-      "observedAt": "2026-12-21T07:12:17.933748+00:00",
-      "expiry": "2026-12-28T00:00:00+00:00",
+      "observedAt": "2026-12-28T08:00:06.336698+00:00",
+      "expiry": "2027-01-04T00:00:00+00:00",
       "data": {
-        "dateLabel": "December 21, 2026",
+        "dateLabel": "December 28, 2026",
         "offers": [
           {
-            "name": "Orokin Catalyst",
+            "name": "Primary Arcane Adapter",
             "count": 1
           },
           {
@@ -18,15 +18,15 @@
             "count": 10000
           },
           {
-            "name": "Pistol Riven Mod",
+            "name": "Melee Riven Mod",
             "count": 1
           },
           {
-            "name": "Shotgun Riven Mod",
+            "name": "Exilus Weapon Adapter",
             "count": 1
           },
           {
-            "name": "Rifle Riven Mod",
+            "name": "Forma",
             "count": 1
           }
         ]
@@ -238,10 +238,10 @@
     {
       "kind": "natahgasa",
       "source": "https://wiki.warframe.com/w/Natahgasa",
-      "observedAt": "2026-12-26T11:32:58.520370+00:00",
-      "expiry": "2026-12-28T00:00:00+00:00",
+      "observedAt": "2026-12-28T08:00:33.498336+00:00",
+      "expiry": "2027-01-04T00:00:00+00:00",
       "data": {
-        "dateLabel": "December, 21st",
+        "dateLabel": "December, 28th",
         "offers": [
           {
             "name": "Veiled Riven Cipher",
@@ -259,77 +259,92 @@
             ]
           },
           {
-            "name": "Umbra Forma",
+            "name": "Riven Splicer",
+            "count": 1,
+            "multiplier": 1,
+            "costs": [
+              {
+                "name": "Universal Amniotika",
+                "count": 40
+              },
+              {
+                "name": "Sentient Vitalizer",
+                "count": 500
+              }
+            ]
+          },
+          {
+            "name": "Omni Forma",
+            "count": 1,
+            "multiplier": 1,
+            "costs": [
+              {
+                "name": "Chips",
+                "count": 29740
+              },
+              {
+                "name": "Universal Amniotika",
+                "count": 70
+              }
+            ]
+          },
+          {
+            "name": "3 Day Credit Booster",
+            "count": 1,
+            "multiplier": 1,
+            "costs": [
+              {
+                "name": "Chips",
+                "count": 20000
+              },
+              {
+                "name": "Lastbloom Signet",
+                "count": 120
+              }
+            ]
+          },
+          {
+            "name": "Exilus Warframe Adapter",
+            "count": 1,
+            "multiplier": 1,
+            "costs": [
+              {
+                "name": "Chips",
+                "count": 15000
+              },
+              {
+                "name": "Universal Amniotika",
+                "count": 60
+              }
+            ]
+          },
+          {
+            "name": "Tauforged Crimson Archon Shard",
+            "count": 1,
+            "multiplier": 1,
+            "costs": [
+              {
+                "name": "Universal Amniotika",
+                "count": 82
+              },
+              {
+                "name": "Distilled Lashali",
+                "count": 226
+              }
+            ]
+          },
+          {
+            "name": "Crimson Archon Shard",
             "count": 1,
             "multiplier": 1,
             "costs": [
               {
                 "name": "Chimeric Distillate",
-                "count": 32
-              },
-              {
-                "name": "Lastbloom Signet",
-                "count": 214
-              }
-            ]
-          },
-          {
-            "name": "3 Day Affinity Booster",
-            "count": 1,
-            "multiplier": 1,
-            "costs": [
-              {
-                "name": "Hive-Drowned Core",
-                "count": 250
-              },
-              {
-                "name": "Lastbloom Signet",
-                "count": 120
-              }
-            ]
-          },
-          {
-            "name": "Exilus Weapon Adapter",
-            "count": 1,
-            "multiplier": 1,
-            "costs": [
-              {
-                "name": "Hive-Drowned Core",
-                "count": 200
+                "count": 10
               },
               {
                 "name": "Universal Amniotika",
-                "count": 40
-              }
-            ]
-          },
-          {
-            "name": "Tauforged Azure Archon Shard",
-            "count": 1,
-            "multiplier": 1,
-            "costs": [
-              {
-                "name": "Universal Amniotika",
-                "count": 64
-              },
-              {
-                "name": "Chips",
-                "count": 38706
-              }
-            ]
-          },
-          {
-            "name": "Violet Archon Shard",
-            "count": 1,
-            "multiplier": 1,
-            "costs": [
-              {
-                "name": "Hive-Drowned Core",
-                "count": 200
-              },
-              {
-                "name": "Distilled Lashali",
-                "count": 120
+                "count": 50
               }
             ]
           },
@@ -339,12 +354,12 @@
             "multiplier": 5,
             "costs": [
               {
-                "name": "Lastbloom Signet",
-                "count": 90
+                "name": "Universal Amniotika",
+                "count": 50
               },
               {
-                "name": "Chimeric Distillate",
-                "count": 20
+                "name": "Sentient Vitalizer",
+                "count": 450
               }
             ]
           },
@@ -354,12 +369,12 @@
             "multiplier": 5,
             "costs": [
               {
-                "name": "Hydraulystic Fluid",
-                "count": 40
+                "name": "Sentient Vitalizer",
+                "count": 550
               },
               {
-                "name": "Hive-Drowned Core",
-                "count": 200
+                "name": "Chimeric Distillate",
+                "count": 20
               }
             ]
           }
