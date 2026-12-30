@@ -192,7 +192,7 @@
     {
       "kind": "coda",
       "source": "https://wiki.warframe.com/w/Eleanor",
-      "observedAt": "2026-12-30T02:08:18.351885+00:00",
+      "observedAt": "2026-12-30T07:52:16.808626+00:00",
       "expiry": "2027-01-03T00:00:00+00:00",
       "data": {
         "batch": "B",
@@ -200,7 +200,7 @@
           {
             "name": "Coda Bassocyst",
             "element": "HEAT",
-            "bonusPercent": 49.2
+            "bonusPercent": 49.4
           },
           {
             "name": "Coda Bubonico",
