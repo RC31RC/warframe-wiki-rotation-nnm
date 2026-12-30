@@ -192,45 +192,45 @@
     {
       "kind": "coda",
       "source": "https://wiki.warframe.com/w/Eleanor",
-      "observedAt": "2026-12-26T06:32:59.828650+00:00",
-      "expiry": "2026-12-30T00:00:00+00:00",
+      "observedAt": "2026-12-30T02:08:18.351885+00:00",
+      "expiry": "2027-01-03T00:00:00+00:00",
       "data": {
-        "batch": "A",
+        "batch": "B",
         "weapons": [
           {
-            "name": "Coda Catabolyst",
+            "name": "Coda Bassocyst",
             "element": "HEAT",
-            "bonusPercent": 26.7
+            "bonusPercent": 49.2
           },
           {
-            "name": "Coda Hema",
-            "element": "RADIATION",
-            "bonusPercent": 42.2
+            "name": "Coda Bubonico",
+            "element": "ELECTRICITY",
+            "bonusPercent": 54.0
           },
           {
-            "name": "Coda Mire",
-            "element": "HEAT",
-            "bonusPercent": 25.1
-          },
-          {
-            "name": "Coda Motovore",
-            "element": "HEAT",
-            "bonusPercent": 25.5
-          },
-          {
-            "name": "Coda Pox",
-            "element": "IMPACT",
+            "name": "Coda Caustacyst",
+            "element": "MAGNETIC",
             "bonusPercent": 25.2
           },
           {
-            "name": "Coda Sporothrix",
-            "element": "RADIATION",
-            "bonusPercent": 25.1
+            "name": "Coda Hirudo",
+            "element": "COLD",
+            "bonusPercent": 35.0
           },
           {
-            "name": "Dual Coda Torxica",
+            "name": "Coda Pathocyst",
+            "element": "TOXIN",
+            "bonusPercent": 39.2
+          },
+          {
+            "name": "Coda Synapse",
             "element": "RADIATION",
-            "bonusPercent": 39.3
+            "bonusPercent": 37.0
+          },
+          {
+            "name": "Coda Tysis",
+            "element": "RADIATION",
+            "bonusPercent": 42.8
           }
         ]
       }
