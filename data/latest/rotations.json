@@ -156,35 +156,35 @@
     {
       "kind": "tenet",
       "source": "https://wiki.warframe.com/w/Ergo_Glast",
-      "observedAt": "2026-12-29T08:16:09.169204+00:00",
-      "expiry": "2027-01-02T00:00:00+00:00",
+      "observedAt": "2027-01-02T11:40:06.213814+00:00",
+      "expiry": "2027-01-06T00:00:00+00:00",
       "data": {
         "batch": null,
         "weapons": [
           {
             "name": "Tenet Ferrox",
-            "element": "MAGNETIC",
-            "bonusPercent": 36.4
+            "element": "TOXIN",
+            "bonusPercent": 25.3
           },
           {
             "name": "Tenet Grigori",
-            "element": "RADIATION",
-            "bonusPercent": 44.9
+            "element": "MAGNETIC",
+            "bonusPercent": 25.2
           },
           {
             "name": "Tenet Livia",
-            "element": "RADIATION",
-            "bonusPercent": 36.4
+            "element": "COLD",
+            "bonusPercent": 25.8
           },
           {
             "name": "Tenet Exec",
-            "element": "IMPACT",
-            "bonusPercent": 30.1
+            "element": "TOXIN",
+            "bonusPercent": 25.4
           },
           {
             "name": "Tenet Agendus",
-            "element": "IMPACT",
-            "bonusPercent": 28.6
+            "element": "TOXIN",
+            "bonusPercent": 25.5
           }
         ]
       }
